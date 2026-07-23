@@ -1,17 +1,23 @@
 import * as secp256k1 from '@noble/secp256k1'
 import * as ed25519 from '@noble/ed25519'
+import { sha512 } from '@noble/hashes/sha512'
 import { keccak_256, sha3_256 } from '@noble/hashes/sha3'
 import { sha256 } from '@noble/hashes/sha256'
 import { ripemd160 } from '@noble/hashes/ripemd160'
 import { blake2b } from '@noble/hashes/blake2b'
-import { sha512 } from '@noble/hashes/sha512'
 import bs58 from 'bs58'
 import type { Chain, ChainId, KeyPair, GeneratedAddress, HashType, ValidationResult } from './types'
 
 // @noble/ed25519 v2 doesn't bundle a hash implementation — it must be wired
 // in explicitly, or every ed25519 call (Solana/Sui/Aptos) throws "hashes.
-// sha512Sync not set".
-ed25519.etc.sha512Sync = (...m: Uint8Array[]) => sha512(ed25519.etc.concatBytes(...m))
+// sha512Sync not set". Chunks must be concatenated before hashing (sha512Sync
+// receives variadic Uint8Array chunks per @noble's API contract) -- passing
+// them straight to sha512(...m) without concatBytes silently hashes only the
+// first chunk. Idempotency-guarded so re-importing this module twice (e.g.
+// in tests) never double-wires it.
+if (!ed25519.etc.sha512Sync) {
+  ed25519.etc.sha512Sync = (...m: Uint8Array[]) => sha512(ed25519.etc.concatBytes(...m))
+}
 
 function hexToBytes(hex: string): Uint8Array {
   const h = hex.replace('0x', '')

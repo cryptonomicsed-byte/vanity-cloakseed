@@ -120,8 +120,21 @@ function aad(canonicalId, owner) {
   return concatBytes(GIX_MAGIC, encoder.encode(canonicalId), encoder.encode('|'), encoder.encode(owner));
 }
 
+function bytesToStream(bytes) {
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
+}
+
+// Builds the ReadableStream directly rather than via Blob.stream() -- the
+// latter isn't reliably implemented across Node/jsdom test environments,
+// only in real browsers. Functionally identical for CompressionStream /
+// DecompressionStream piping either way.
 async function pipeThrough(bytes, stream) {
-  const response = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+  const response = new Response(bytesToStream(bytes).pipeThrough(stream));
   return new Uint8Array(await response.arrayBuffer());
 }
 

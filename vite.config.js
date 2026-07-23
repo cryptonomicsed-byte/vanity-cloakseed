@@ -64,5 +64,8 @@ export default defineConfig({
     // vitest — without this exclude, vitest's default glob also picks them
     // up and fails immediately (no Playwright fixtures in a vitest run).
     exclude: ['e2e/**', 'node_modules/**'],
+    environment: 'jsdom',
+    include: ['src/**/*.{test,spec}.{ts,tsx,js,jsx}'],
+    setupFiles: ['./src/test-setup.ts'],
   },
 })

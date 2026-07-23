@@ -20,6 +20,7 @@ const BIP39_WORDLIST = bip39.wordlists.EN;
  */
 export function generateRandomSeed(wordCount = 12) {
   // BIP-39: 12 words = 128 bits, 24 words = 256 bits
+  // Algebraically identical to wordCount*11*4/33 (BIP-39: 12w=16B .. 24w=32B).
   const byteLength = (wordCount * 4) / 3;
   const entropy = crypto.getRandomValues(new Uint8Array(byteLength));
   const seedPhrase = bip39.entropyToMnemonic(
