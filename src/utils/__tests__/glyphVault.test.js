@@ -75,6 +75,10 @@ describe('GIX1 envelope (WebCrypto)', () => {
 
 describe('duress / decoy vaults', () => {
   it('routes a coerced passphrase to the decoy vault, never the primary', async () => {
+    // Two real 600k-iteration PBKDF2 derivations (primary + duress) in one
+    // test -- correctly slow by design (GIX_PBKDF2_ITERATIONS), not a test
+    // bug. Exceeds vitest's 5000ms default on a loaded machine; widen this
+    // test's timeout rather than weaken the KDF.
     const owner = 'cloak-user';
     const primary = await keyringFromPassphrase('real-passphrase', owner);
     const duress = await keyringFromPassphrase('real-passphrase', owner, { duress: true });
@@ -101,5 +105,5 @@ describe('duress / decoy vaults', () => {
     const wrong = await unlockVault('not-the-passphrase', owner, vault);
     expect(wrong.mode).toBe('none');
     expect(wrong.entries).toEqual([]);
-  });
+  }, 20000);
 });
